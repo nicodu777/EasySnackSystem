@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -5,10 +6,12 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { QRCodeModal } from "@/components/qr-code-modal";
 import { QrCode, Clock, CheckCircle, XCircle } from "lucide-react";
 import type { OrderWithItems } from "@shared/schema";
 
 export function OrderHistory() {
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -115,9 +118,18 @@ export function OrderHistory() {
                           {getStatusText(order.status)}
                         </span>
                       </Badge>
-                      <p className="text-lg font-bold text-neutral">
+                      <p className="text-lg font-bold text-neutral mb-2">
                         {parseFloat(order.totalAmount).toFixed(2)}€
                       </p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setSelectedOrderId(order.id)}
+                        className="flex items-center gap-2"
+                      >
+                        <QrCode className="h-4 w-4" />
+                        QR Code
+                      </Button>
                     </div>
                   </div>
                   
@@ -159,6 +171,12 @@ export function OrderHistory() {
             ))}
           </div>
         )}
+        
+        <QRCodeModal 
+          isOpen={selectedOrderId !== null}
+          onClose={() => setSelectedOrderId(null)}
+          orderId={selectedOrderId || 0}
+        />
       </div>
     </section>
   );
